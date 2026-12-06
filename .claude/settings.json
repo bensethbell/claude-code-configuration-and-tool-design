@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./Lab*.md)",
+      "Read(./Cheat Sheet.md)",
+      "Read(./Pre-Work*.md)",
+      "Read(./policy_desk/solution/**)"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+# Example only: a GitHub Actions job that reviews each pull request with
+# Claude Code in print mode and saves the findings as JSON. Not used in the
+# lab. To try it in your own repo, copy it to .github/workflows/ and add an
+# ANTHROPIC_API_KEY repository secret.
+name: Claude review
+
+on:
+  pull_request:
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Review the pull request's changes
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          claude -p "Review the changes in git diff $BASE...HEAD for bugs and risks. Report only real problems in the changed lines." \
+            --output-format json \
+            --json-schema "$(cat ci/review-schema.json)" \
+            --allowedTools "Bash(git diff*)" Read Grep \
+            > review.json
+          jq '.structured_output.findings' review.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-review
+          path: review.json
