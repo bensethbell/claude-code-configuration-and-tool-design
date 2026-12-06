@@ -460,7 +460,7 @@ the prompt spells out the rules from steps 1 to 4.
 
 If any of these is missing, tell Claude what to fix. Push back on at least one choice.
 
-**Rerun P1–P3.** In the agent tab, quit (`/exit`), reset the data and
+**Rerun P1–P2.** In the agent tab, quit (`/exit`), reset the data and
 start `claude --tools ""` again: Claude Code reads the tool list once,
 when it starts, so it won't see your new tools until you restart. Run
 each prompt in a fresh conversation, and press ctrl+o to check the calls.
