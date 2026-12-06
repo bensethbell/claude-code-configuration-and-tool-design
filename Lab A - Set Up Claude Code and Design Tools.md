@@ -460,7 +460,8 @@ the prompt spells out the rules from steps 1 to 4.
 
 If any of these is missing, tell Claude what to fix. Push back on at least one choice.
 
-**Rerun P1–P2.** In the agent tab, quit (`/exit`), reset the data and
+**Rerun P1–P2.** In the agent tab, quit (`/exit`), reset the data
+(`python policy_desk/backend.py reset`, since P1 changed PL-1003) and
 start `claude --tools ""` again: Claude Code reads the tool list once,
 when it starts, so it won't see your new tools until you restart. Run
 each prompt in a fresh conversation, and press ctrl+o to check the calls.
@@ -473,14 +474,21 @@ With a good redesign you should see:
 
 ## 7. Design the errors (6 min)
 
-**First, see the problem.** In the agent tab, quit, reset the data and
-restart (as before). Then take the policy system "down": in the dev tab,
-type `! touch policy_desk/.offline` (the `!` runs it as a shell command).
-In the agent tab, in a fresh conversation, run:
+**First, see the problem.** 
 
 | # | Prompt |
 |---|---|
-| P3 | `Is PL-1004 active?` |
+| P3 | `What's the status of policy PL-9999?` | 
+
+No policy has that number, but the tool doesn't say so: get_policy returns nothing, and Claude gets an empty answer with no error. It can't tell "doesn't exist" from
+"something went wrong".
+
+
+**Next,** quit the agent tab (`/exit`). Then take the policy system "down" by running `touch policy_desk/.offline` (`backend.py` uses this file as an on/off switch for a fake outage) and restart Claude "agent" tab with `claude --tools ""`. Run:
+
+| # | Prompt |
+|---|---|
+| P4 | `Is PL-1004 active?` |
 
 Every call fails with "Error executing tool ...", no reason. Claude
 tries one lookup, then another, then a search, three or more calls that
@@ -513,7 +521,7 @@ raise ToolError(
 The model receives it with MCP's `isError` flag set, as
 `{"errorCategory": ..., "isRetryable": ..., "message": ..., "hint": ...}`.
 
-Paste this into the dev tab:
+Paste this into the dev tab (or restart Claude in dev mode with `/exit`, then `claude`):
 
 ```
 In policy_desk/server.py, add error handling using ToolError from errors.py:
@@ -528,10 +536,14 @@ The rule: **a raw exception should never reach the model.** If one does,
 the model sees only "Error executing tool ..." with no reason, and has to
 guess.
 
-**Rerun P4** (quit, reset the data and restart the agent tab first; the
-system is still "down"). You should see a `transient` error: Claude
+**Rerun P4** `Is PL-1004 active?` (quit and restart the agent tab first, so it gets the new
+errors; the system is still "down"). You should see a `transient` error: Claude
 retries once at most, then tells you the system is down and to try
-later. Afterwards, bring it back: in the dev tab, `! rm policy_desk/.offline`.
+later. 
+
+**Next,** bring the system back online. In the terminal run: `rm policy_desk/.offline`.
+
+**Rerun P3** `What's the status of policy PL-9999?`  You should now see a validation error, as the policy number doesn't exist
 
 ---
 
