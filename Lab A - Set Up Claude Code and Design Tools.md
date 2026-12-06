@@ -44,7 +44,7 @@ git, reviewed and rolled back like code.
 First try:
 ```uv --version``` 
 
-If it already works. Skip the rest of this section. Otherwise, try:  
+If it already works, skip to creating the environment. Otherwise, try:  
 
 ```
 pip install uv
@@ -339,7 +339,7 @@ know what good looks like, then Claude does the rest and you review it.
 
 Open `policy_desk/server.py` in your editor. Today `policy` does two jobs:
 look a policy up, or change it, depending on whether `data` is passed.
-P1 and P2 went wrong in the second job. You'll turn it into two tools,
+You'll turn it into two tools,
 one per job.
 
 **What you know about the policy system.** The Policy Admin team, who
@@ -397,8 +397,6 @@ against it.
   def policy(id: str):                # required: Claude must send it
   ```
 
-  (Use the new name in the function body too.)
-
 - **Limit `status` to its three values in `update_policy_status`.**  With no
   type hint (or a plain `str`), Claude can send anything, which is how
   it invented a status in P1. `Literal` allows only the values you list:
@@ -408,7 +406,7 @@ against it.
   ```
 
   then give `status` the type hint
-  `Literal["active", "lapsed", "cancelled"]`, and `policy_number` the
+  `Literal["active", "lapsed", "cancelled"]`, and `id` the
   type hint `str`.
 
 **Step 4: The descriptions.** The docstring is the description. "Does
@@ -437,7 +435,7 @@ Redesign the policies tool in policy_desk/server.py, the same way I redesigned p
 - Each docstring says what the tool does, when to use it instead of another tool, what it needs, and what it returns.
 - Return a dict such as {"policies": [...]}, not a bare list, so an empty result still reaches the model.
 
-What it must fix: it must find policies by the holder's name (all or part of it, ignoring case). Today it only matches policy numbers. Name the argument holder_name, and match only on the holder's name: looking a policy up by its number is get_policy's job. Its description must say what it matches, and that an empty result means no match, not an error.
+What it must fix: it must find policies by the holder's name (all or part of it, ignoring case). Today it only matches policy numbers. Name the argument holder_name, and match only on the holder's name: looking a policy up by its number is the lookup tool's job. Its description must say what it matches, and that an empty result means no match, not an error.
 
 Don't change my two tools or backend.py, and don't add error handling yet.
 
@@ -628,8 +626,7 @@ but not change anything. If asked to change something, say which tool
 that would need and that you don't have it.
 ```
 
-In the **dev tab**, restart Claude Code (it needs its Agent tool for
-this), then ask:
+In the **dev tab**, restart Claude Code, then ask:
 
 ```
 Use the policy-reader agent to summarise James Chen's policy, and have it reinstate it. Make no changes yourself.
@@ -645,7 +642,7 @@ Use the policy-reader agent to summarise James Chen's policy, and have it reinst
 
 ---
 
-## 11. Debrief (3 min)
+## 10. Debrief (3 min)
 
 - Which change made the biggest difference: splitting the tools, the
   descriptions, the type hints or the errors? Which prompt showed it?
