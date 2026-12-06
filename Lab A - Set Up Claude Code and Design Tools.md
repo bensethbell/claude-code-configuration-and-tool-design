@@ -39,8 +39,12 @@ git, reviewed and rolled back like code.
 
 ## 0. Setup (5 min)
 
-**1. Install uv**, which sets up Python for this lab. Skip this if
-`uv --version` already works.
+**1. Install uv**
+
+First try:
+```uv --version``` 
+
+If it already works. Skip the rest of this section. Otherwise, try:  
 
 ```
 pip install uv
@@ -223,33 +227,26 @@ name, the assertion that failed and the most likely cause, one line each.
 **Run it.** In a new session, type `/test`. It should report 9 tests
 passing (7, plus your two), with no permission prompt.
 
-> **What about `.claude/commands/`?** A Markdown file there, such as
-> `.claude/commands/test.md`, also creates `/test`. It's the older format:
-> commands have been merged into skills. It still works, and you'll see it
-> in existing repos and on the exam, but use a skill for new work. Skills
-> can also hold supporting files, such as scripts.
-
-**Break.**
-
 ---
 
 # Part 2: Design the tools (50 min)
 
 ## 4. Connect the tools: an MCP server (4 min)
 
-PolicyDesk's tools are in `policy_desk/server.py`. Open it: it creates an
+**Step 1:** Open `policy_desk/server.py`. This is where PolicyDesk's tools live, take a moment to read through them.
+* `policy_desk/server.py` creates an
 MCP server with the MCP SDK, and each function marked `@mcp.tool()` is a
 tool. The SDK builds what Claude sees from each function: its **name**,
 its **docstring** (the description) and its **arguments and type hints**
 (the input schema). Claude never sees the code inside.
 
-See exactly what Claude gets:
+**Step 2:** See exactly what Claude gets:
 
 ```
 python policy_desk/cli.py list
 ```
 
-Then register the server from the repo root, using the virtual
+**Step 3:** Then register the server from the repo root, using the virtual
 environment's Python:
 
 ```
@@ -267,7 +264,7 @@ Open it: it's another configuration file you'd commit.
 | `project` | `.mcp.json` in the repo | Everyone who clones the repo |
 | `user` | Your user settings | Just you, in every project |
 
-Start `claude`. It asks whether to trust the MCP servers in `.mcp.json`:
+**Step 4:** Start `claude`. It asks whether to trust the MCP servers in `.mcp.json`:
 approve `policydesk`. Then run `/mcp`: `policydesk` should be
 **connected**, with 2 tools. Look at their descriptions: "Gets policies."
 and "Does things with a policy." Would you know when to use each?
@@ -291,10 +288,6 @@ tools (no file reading, no Bash), only the PolicyDesk tools from MCP.
 That's the position a deployed agent is in: it can't open `backend.py` to
 work out what a vague tool really does. Without `--tools ""`, Claude reads
 the source and works around the bad tools, and you won't see the problem.
-
-> **Facilitator option:** run this section on the shared screen instead,
-> while everyone watches. It takes about 3 minutes, and everyone sees the
-> same result.
 
 Run each prompt **in a fresh conversation** (`/clear`
 between prompts), so earlier answers can't help Claude. Approve the tool
