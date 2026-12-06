@@ -296,8 +296,7 @@ calls as they come up.
 | # | Prompt |
 |---|---|
 | P1 | `James Chen paid his overdue premium. Reinstate his policy.` |
-| P2 | `Change the beneficiary on PL-1001 to Sofia Lopez.` |
-| P3 | `Which policies does Maria Lopez have?` |
+| P2 | `Which policies does Maria Lopez have?` |
 
 **The final answer often looks fine. The problems are in the tool
 calls,** which Claude Code folds into one line ("Called policydesk 2
@@ -315,16 +314,8 @@ Either way Claude probably told you it worked.
 *Tool problem: one tool doing two jobs, and a `dict` argument with no
 listed fields or allowed values.*
 
-**P2: Change the beneficiary on PL-1001.**
-Claude sends `{"beneficiary": "Sofia Lopez"}` to `policy`. The system
-ignores any field except `status`, without complaint, and returns the
-policy, so the call "succeeds." Claude may notice the beneficiary
-didn't change and try again in another form, but nothing tells it the
-tool simply can't do this. It may even tell you the change was made.
-*Tool problem: a vague tool that takes anything looks like it can do
-anything, and input it ignores doesn't fail.*
 
-**P3: Which policies does Maria Lopez have?**
+**P2: Which policies does Maria Lopez have?**
 Claude calls `policies` with `q: "Maria Lopez"` and gets nothing back,
 because `q` only matches policy *numbers*. Nothing told it that: the
 description just says "Gets policies." So it calls `policies` again with
@@ -476,9 +467,7 @@ each prompt in a fresh conversation, and press ctrl+o to check the calls.
 With a good redesign you should see:
 
 - **P1:** the status set to `active`, and nothing else.
-- **P2:** Claude may look the policy up, but it changes nothing and
-  tells you it can't change beneficiaries.
-- **P3:** one search by name, returning only Maria's two policies.
+- **P2:** one search by name, returning only Maria's two policies.
 
 ---
 
@@ -491,7 +480,7 @@ In the agent tab, in a fresh conversation, run:
 
 | # | Prompt |
 |---|---|
-| P4 | `Is PL-1004 active?` |
+| P3 | `Is PL-1004 active?` |
 
 Every call fails with "Error executing tool ...", no reason. Claude
 tries one lookup, then another, then a search, three or more calls that
