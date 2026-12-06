@@ -344,12 +344,12 @@ section 7.
 You'll do this in two halves: first you fix **one tool by hand**, so you
 know what good looks like, then Claude does the rest and you review it.
 
-### 6a. By hand: split `policy` (8 min)
+### 6a. By hand: fix `policy` (8 min)
 
 Open `policy_desk/server.py` in your editor. Today `policy` does two jobs:
 look a policy up, or change it, depending on whether `data` is passed.
-P1 and P2 went wrong in the second job. You'll split it into two tools:
-one is given to you, and you fix the other yourself.
+P1 and P2 went wrong in the second job. You'll turn it into two tools,
+one per job.
 
 **What you know about the policy system.** The Policy Admin team, who
 own it, gave you these facts. Your descriptions should tell Claude the
@@ -368,48 +368,66 @@ ones it needs, in your own words:
 - To find a policy from the holder's **name** rather than the number,
   you need a search tool (Claude builds that one in 6b).
 
-**Step 1: Add a tool that only changes the status.** Below `policy`,
-add this tool, and add the import at the top of the file:
+**Step 1: One tool, one job.** Below `policy`, add a new tool that does
+only one thing: change a policy's status:
 
 ```python
-from typing import Literal          # at the top of the file
-
-
 @mcp.tool()
-def update_policy_status(policy_number: str, status: Literal["active", "lapsed", "cancelled"]):
+def update_policy_status(id, status):
     """Change a policy's status to active, lapsed or cancelled. Use this to
     reinstate a lapsed policy (set it to active), lapse it or cancel it.
     Needs the policy number and the new status. Returns the updated policy."""
-    return backend.update_policy(policy_number, {"status": status})
+    return backend.update_policy(id, {"status": status})
 ```
+**Next, take that job away from `policy`**, so it only looks policies up:
+remove its `data` argument, and the lines that use `data`, so all it does
+is call `backend.get_policy`.
+* In `policy`, the status was hidden inside `data`: Claude had to guess to
+send `data={"status": "active"}`. 
 
-What makes it a good tool, which you'll copy in step 2:
 
-- **One job,** and a **verb_noun name** that says what it does.
-- **No defaults,** so both arguments are **required**: Claude can't call
-  it without them.
-- **`policy_number`** says what the argument is, where `id` didn't.
-- **`Literal[...]`** allows only those three statuses, so Claude can't
-  invent one, as it did in P1.
-- **No `dict`:** each thing the tool needs is its own named argument, so
-  Claude doesn't have to guess what to put in `data`.
-- **The docstring is the description Claude reads.** It says what the
-  tool does, when to use it, what it needs and what it returns.
+You now have two tools, one per job. Steps 2 to 4 fix the rest.
 
-**Step 2: Fix `policy` yourself,** so it only looks policies up:
+**Step 2: The names say what happens.** Tools are named verb_noun, so
+the name alone tells Claude what it does, like `update_policy_status`.
+Rename `policy` the same way: it reads a policy.
 
-1. **Take away the update job.** Remove the `data` argument, and the
-   lines that use it, so the function only calls `backend.get_policy`.
-2. **Rename it** verb_noun, to say what it does.
-3. **Make the policy number required.** Rename `id` to `policy_number`,
-   give it the type hint `str`, and remove the `= ""` default. (Use the
-   new name in the function body too.)
-4. **Rewrite the docstring,** using the facts above. It must say:
-   1. What does it do?
-   2. When should it be used, and when should another tool be used
-      instead?
-   3. What does it need?
-   4. What does it return?
+**Step 3: The arguments and type hints.** The SDK turns each
+function's arguments into the schema Claude sees, and checks every call
+against it.
+
+- **Make the policy number required in `policy`.** Today it's
+  `id: str = ""`. The `= ""` is a default: it lets Claude leave the
+  argument out, and the tool runs with an empty policy number. Delete
+  the default
+
+  ```python
+  def policy(id: str = ""):           # optional: Claude can leave it out
+  def policy(id: str):                # required: Claude must send it
+  ```
+
+  (Use the new name in the function body too.)
+
+- **Limit `status` to its three values in `update_policy_status`.**  With no
+  type hint (or a plain `str`), Claude can send anything, which is how
+  it invented a status in P1. `Literal` allows only the values you list:
+
+  ```python
+  from typing import Literal          # add at the top of the file
+  ```
+
+  then give `status` the type hint
+  `Literal["active", "lapsed", "cancelled"]`, and `policy_number` the
+  type hint `str`.
+
+**Step 4: The descriptions.** The docstring is the description. "Does
+things with a policy" told Claude nothing. Rewrite it using the facts
+above, the way `update_policy_status`'s docstring does. It must answer:
+
+1. What does it do?
+2. When should it be used, and when should another tool be used instead?
+3. What does it need?
+4. What does it return?
 
 ### 6b. With Claude: the search tool (5 min)
 
@@ -436,7 +454,7 @@ When you're done, walk me through each change: what you changed, and why. For ea
 ```
 
 Claude can't read these lab instructions (they're on the deny list), so
-the prompt spells out the rules from steps 1 and 2.
+the prompt spells out the rules from steps 1 to 4.
 
 **Review what Claude wrote** the way you'd review a teammate's. Open
 `policy_desk/server.py` and check:
