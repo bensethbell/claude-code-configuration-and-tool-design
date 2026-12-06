@@ -537,7 +537,7 @@ the model sees only "Error executing tool ..." with no reason, and has to
 guess.
 
 **Rerun P4** `Is PL-1004 active?` (quit and restart the agent tab first, so it gets the new
-errors; the system is still "down"). You should see a `transient` error: Claude
+errors; the system is still "down"). You should see a `transient` error (hit ctrl+o to view): Claude
 retries once at most, then tells you the system is down and to try
 later. 
 
@@ -610,6 +610,8 @@ finding that matters.
 
 ## 9. Give each agent only the tools it needs (5 min)
 
+**To start, reset the data:** From the terminal run `python policy_desk/backend.py reset`
+
 MCP tools show up in Claude Code as `mcp__<server>__<tool>`. Subagent
 definitions can list them like any other tool. Create
 `.claude/agents/policy-reader.md`, using **your** tool names:
@@ -630,7 +632,7 @@ In the **dev tab**, restart Claude Code (it needs its Agent tool for
 this), then ask:
 
 ```
-Use the policy-reader agent to summarise James Chen's policy, and have it reinstate it.
+Use the policy-reader agent to summarise James Chen's policy, and have it reinstate it. Make no changes yourself.
 ```
 
 - The reader can't reinstate it: `update_policy_status` isn't in its
@@ -640,37 +642,6 @@ Use the policy-reader agent to summarise James Chen's policy, and have it reinst
   session itself, add `"mcp__policydesk__update_policy_status"` to the `deny` list
   in `.claude/settings.json`, the same list that hides the lab
   instructions.
-
----
-
-## 10. Claude Code without a human: CI (3 min)
-
-In a pipeline nobody can answer a prompt, so Claude Code runs with `-p`:
-one prompt in, one answer out. With `--output-format json` and
-`--json-schema`, the answer is data a script can act on. Run your team's
-checklist the way a CI job would, on every change, in a *fresh* session:
-
-```
-claude -p "Review the uncommitted changes to policy_desk/server.py (run git diff) against the checklist in .claude/skills/tool-review/SKILL.md. Report only real problems." \
-  --model haiku \
-  --output-format json \
-  --json-schema "$(cat ci/review-schema.json)" \
-  --allowedTools "Bash(git diff*)" Read Grep \
-  | python -m json.tool
-```
-
-(PowerShell: put it on one line and use
-`--json-schema (Get-Content ci/review-schema.json -Raw)`.)
-
-Find `structured_output.findings` in the result. `ci/claude-review.yml`
-shows the same command as a GitHub Actions job. Notice:
-
-- `--allowedTools` is the whole permission set. With no human to approve
-  anything, whatever isn't allowed is denied.
-- A **separate** session reviews the change. The session that wrote it
-  shares its assumptions.
-- The checklist is the skill you wrote in section 8: one source of truth,
-  used by hand and in CI.
 
 ---
 
