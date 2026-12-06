@@ -325,7 +325,7 @@ policies. With 50,000, that second call floods the context with other
 customers' data, and a less careful model would answer "she has none."
 *Tool problem: a vague description, and no way to search by name.*
 
-Section 6 fixes these three. What happens when a call *fails* is
+Section 6 fixes these. What happens when a call *fails* is
 section 7.
 
 ---
