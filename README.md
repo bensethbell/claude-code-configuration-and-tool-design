@@ -19,4 +19,3 @@ Then follow section 0 of **Lab A - Set Up Claude Code and Design Tools.md**.
 - **Lab A - Set Up Claude Code and Design Tools.md**: the lab handout
 - **Cheat Sheet.md**: one-page quick reference
 - **policy_desk/**: a tiny made-up insurance policy system and its tools
-- **ci/**: the review schema and an example CI job, for section 10

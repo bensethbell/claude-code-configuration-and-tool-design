@@ -50,6 +50,3 @@ Scopes: `local` (you, this project), `project` (`.mcp.json`, in git),
 **Tools vs. skills:** tools are what an agent *can* do; a skill is *how
 your team wants it done*. A skill's `allowed-tools` can list MCP tools
 (`mcp__<server>__<tool>`) to pre-approve them.
-
-**CI:** `claude -p "<prompt>" --output-format json --json-schema "<schema>" --allowedTools ...`
-Review with a fresh session, not the one that wrote the code.
